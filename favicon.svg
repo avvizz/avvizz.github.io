@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" fill="#05070b"/>
+  <g fill="#e6eaed" stroke="none">
+    <!-- vertical bar -->
+    <rect x="14" y="4" width="4" height="24" rx="0.5"/>
+    <!-- top crossbar -->
+    <rect x="10" y="7" width="12" height="3.2" rx="0.4"/>
+    <!-- main crossbar -->
+    <rect x="8" y="12" width="16" height="3.5" rx="0.4"/>
+  </g>
+  <!-- soft glow via opacity circles -->
+  <circle cx="16" cy="16" r="12" fill="none" stroke="rgba(169,199,216,.25)" stroke-width="1"/>
+  <circle cx="16" cy="22" r="3" fill="rgba(217,138,69,.35)"/>
+</svg>
