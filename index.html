@@ -37,15 +37,15 @@ html.modal-open,html.modal-open body{overflow:hidden}
 .card{
   --bg:var(--card);
   position:relative;border-radius:4px;border:1px solid transparent;
-  /* заливка + плавный градиент рамки: две статичные подложки, без анимации */
+  /* статичная двойная рамка — без animation background-position (он давал мерцание справа) */
   background:
     linear-gradient(180deg,#0d141d,#080b11) padding-box,
-    linear-gradient(90deg,rgba(230,234,237,.95),rgba(169,199,216,.2) 30%,rgba(122,106,168,.55) 55%,rgba(169,199,216,.7) 80%,rgba(230,234,237,.95)) border-box;
-  background-size:100% 100%,300% 100%;background-position:0 0,0% 0;
+    linear-gradient(90deg,rgba(230,234,237,.95),rgba(169,199,216,.25) 30%,rgba(122,106,168,.5) 55%,rgba(169,199,216,.65) 80%,rgba(230,234,237,.95)) border-box;
+  background-size:100% 100%,100% 100%;
+  background-position:0 0,0 0;
   box-shadow:0 0 22px rgba(169,199,216,.20),0 0 52px rgba(96,132,160,.10),0 6px 22px rgba(0,0,0,.5);
-  animation:edge 10s ease-in-out infinite alternate;
 }
-@keyframes edge{to{background-position:0 0,100% 0}}
+/* edge-анимация отключена — была причиной мерцания цветов справа в браузере */
 /* анимация рамки стоит, пока карточка не на экране или открыто окно */
 .card.off,html.modal-open .card:not(.modal),.overlay:not(.open) .card{animation-play-state:paused}
 /* внутренняя тонкая рамка */
@@ -306,16 +306,15 @@ footer.off .quote,footer.off .maybe,footer.off .crack-glow,footer.off .crack-haz
 
   <footer>
     <div class="cracked">
-      <!-- грубая трещина, мало изломов -->
-      <svg class="crack crack-haze b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
-      <svg class="crack crack-haze a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
-      <svg class="crack crack-shadow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
+      <svg class="crack crack-haze b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52.1 0 L49.85 7 Q47.6 14 51.3 20.5 Q55 27 50.9 34 Q46.8 41 50.47 48 Q54.15 55 50.02 62 Q45.9 69 48.7 76 Q51.5 83 49.8 91.5 L48.1 100"/></svg>
+      <svg class="crack crack-haze a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52.1 0 L49.85 7 Q47.6 14 51.3 20.5 Q55 27 50.9 34 Q46.8 41 50.47 48 Q54.15 55 50.02 62 Q45.9 69 48.7 76 Q51.5 83 49.8 91.5 L48.1 100"/></svg>
+      <svg class="crack crack-shadow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52.1 0 L49.85 7 Q47.6 14 51.3 20.5 Q55 27 50.9 34 Q46.8 41 50.47 48 Q54.15 55 50.02 62 Q45.9 69 48.7 76 Q51.5 83 49.8 91.5 L48.1 100"/></svg>
       <svg class="crack crack-body" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path class="gap" d="M51.2 0 L46.8 18 L55.8 38 L43.5 62 L53.7 82 L50.8 100 L49.2 100 L52.3 82 L42.5 62 L54.2 38 L45.2 18 L48.8 0 Z"/>
-        <path class="edge-lit" d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/>
-        <path class="edge-dark" d="M50.5 0 L46.4 18 L55.4 38 L44.4 62 L53.3 82 L50.3 100"/>
+        <path class="gap" d="M52 0 L49.5 7 Q47 14 50.5 20.5 Q54 27 50 34 Q46 41 49.5 48 Q53 55 49 62 Q45 69 48 76 Q51 83 49.5 91.5 L48 100 L48.2 100 L50.1 91.5 Q52 83 49.4 76 Q46.8 69 51.05 62 Q55.3 55 51.45 48 Q47.6 41 51.8 34 Q56 27 52.1 20.5 Q48.2 14 50.2 7 L52.2 0 Z"/>
+        <path class="edge-lit" d="M52 0 L49.5 7 Q47 14 50.5 20.5 Q54 27 50 34 Q46 41 49.5 48 Q53 55 49 62 Q45 69 48 76 Q51 83 49.5 91.5 L48 100"/>
+        <path class="edge-dark" d="M52.2 0 L50.2 7 Q48.2 14 52.1 20.5 Q56 27 51.8 34 Q47.6 41 51.45 48 Q55.3 55 51.05 62 Q46.8 69 49.4 76 Q52 83 50.1 91.5 L48.2 100"/>
       </svg>
-      <svg class="crack crack-glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
+      <svg class="crack crack-glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52.1 0 L49.85 7 Q47.6 14 51.3 20.5 Q55 27 50.9 34 Q46.8 41 50.47 48 Q54.15 55 50.02 62 Q45.9 69 48.7 76 Q51.5 83 49.8 91.5 L48.1 100"/></svg>
       <p class="quote">No mind to think.<br>No will to break.<br>No voice to cry suffering.</p>
     </div>
     <p class="maybe">Maybe....</p>
