@@ -3,72 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081a22">
+<meta name="theme-color" content="#05070b">
 <title>✞Awizz INFO✞</title>
 <style>
+/* Палитра Hollow Knight: чёрная пустота, бледная раковина, холодный «душевный» голубой */
 :root{
-  --ink:#0b1a22; --card:rgba(10,24,32,.86);
-  --crimson:#c8383a; --anemo:#4fe3c1; --maple:#f08a3c; --silver:#eef6f4; --muted:#9db8b4;
-  --ring:conic-gradient(#4fe3c1,#eef6f4,#c8383a,#f08a3c,#eef6f4,#4fe3c1);
+  --void:#05070b; --ink:#080b11; --card:#090c12;
+  --shell:#e6eaed; --soul:#a9c7d8; --infection:#d98a45; --blood:#8c2f34; --muted:#8a97a6;
+  --line:rgba(169,199,216,.38);
+  --serif:"Trajan Pro","Cinzel","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
 }
-@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html{background:#081a22}
-body{font-family:"Segoe UI",Arial,sans-serif;color:var(--silver);min-height:100vh;min-height:100dvh;padding:28px 16px 40px}
+html{background:var(--void)}
+body{font-family:var(--serif);-webkit-font-smoothing:antialiased;color:var(--shell);min-height:100vh;min-height:100dvh;padding:28px 16px 40px}
 
-/* Фон: градиент двигается через transform (GPU), а не через background-position (перерисовка) */
+/* Фон: широкий градиент плавно «дышит» вбок. Двигается только transform (GPU), перерисовки нет */
 body::before{
-  content:"";position:fixed;top:0;left:0;width:200%;height:100%;z-index:-1;
-  background:linear-gradient(120deg,#081a22,#0e3a40,#12303a,#3a1b2b,#0e3a40,#081a22);
-  animation:bg 40s ease-in-out infinite alternate;will-change:transform;
+  content:"";position:fixed;top:0;left:0;width:200%;height:100%;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,#070a10 0%,#0f2330 18%,#13303a 32%,#1c1733 50%,#0f2330 68%,#10252f 82%,#070a10 100%);
+  animation:bg 45s ease-in-out infinite alternate;will-change:transform;
 }
 @keyframes bg{to{transform:translate3d(-50%,0,0)}}
+/* статичная виньетка поверх — глубина без затрат */
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 90% 70% at 50% 30%,transparent 35%,rgba(2,3,6,.7) 100%);
+}
 html.modal-open,html.modal-open body{overflow:hidden}
-#leaves{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1200;contain:strict}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1200;contain:strict}
 .wrap{max-width:980px;margin:0 auto;display:grid;gap:22px;position:relative;z-index:2}
 
-/* Карточки: статичная рамка и тень; анимация рамки только на десктопе и только в видимой области */
+/* Карточки: тонкая двойная рамка, как в меню игры */
 .card{
-  --a:135deg;--bg:var(--card);
-  position:relative;border-radius:20px;border:2px solid transparent;
-  background:linear-gradient(var(--bg),var(--bg)) padding-box,
-    conic-gradient(from var(--a),#4fe3c1,#eef6f4,#c8383a,#f08a3c,#eef6f4,#4fe3c1) border-box;
-  box-shadow:0 0 18px rgba(79,227,193,.32);
+  --bg:var(--card);
+  position:relative;border-radius:4px;border:1px solid transparent;
+  /* заливка + плавный градиент рамки: две статичные подложки, без анимации */
+  background:
+    linear-gradient(180deg,#0d141d,#080b11) padding-box,
+    linear-gradient(90deg,rgba(230,234,237,.95),rgba(169,199,216,.2) 30%,rgba(122,106,168,.55) 55%,rgba(169,199,216,.7) 80%,rgba(230,234,237,.95)) border-box;
+  background-size:100% 100%,300% 100%;background-position:0 0,0% 0;
+  box-shadow:0 0 22px rgba(169,199,216,.20),0 0 52px rgba(96,132,160,.10),0 6px 22px rgba(0,0,0,.5);
+  animation:edge 10s ease-in-out infinite alternate;
 }
-@keyframes spin{to{--a:495deg}}
-@media (hover:hover) and (pointer:fine){
-  .card{animation:spin 7s linear infinite}
-  .card.off,.overlay:not(.open) .card{animation-play-state:paused}
-}
+@keyframes edge{to{background-position:0 0,100% 0}}
+/* анимация рамки стоит, пока карточка не на экране или открыто окно */
+.card.off,html.modal-open .card:not(.modal),.overlay:not(.open) .card{animation-play-state:paused}
+/* внутренняя тонкая рамка */
+.card:not(.modal)::after{content:"";position:absolute;inset:4px;border:1px solid rgba(169,199,216,.14);border-radius:2px;pointer-events:none;z-index:1}
 
 /* Шапка */
 .hero{min-height:340px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px 20px}
 .banner-media{position:absolute;inset:0;z-index:0}
 .banner-media img,.banner-media video{width:100%;height:100%;object-fit:cover;display:block}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(8,20,28,.6),transparent 60%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(5,7,11,.75),rgba(5,7,11,.15) 65%)}
 .hero>*:not(.banner-media){position:relative;z-index:2}
 
-/* Аватар: вращается сам слой (transform), а не градиент */
+/* Аватар: простое бледное кольцо */
 .avatar-box{position:relative;width:140px;height:140px}
-.avatar-box::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ring);animation:rot 4s linear infinite;will-change:transform}
+.avatar-box::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--shell);box-shadow:0 0 14px rgba(230,234,237,.55)}
+/* пульсирующий ореол: анимируется только opacity (дёшево для GPU) */
+.avatar-box::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 26px 8px rgba(169,199,216,.55),0 0 60px 18px rgba(96,132,160,.28);animation:halo 4.5s ease-in-out infinite alternate;will-change:opacity}
+@keyframes halo{from{opacity:.45}to{opacity:1}}
 .avatar{position:absolute;inset:4px;border-radius:50%;overflow:hidden;background:var(--ink);z-index:1}
 .avatar img,.avatar video{width:100%;height:100%;object-fit:cover;display:block}
-.avatar-glow{
-  position:absolute;inset:-8px;border-radius:50%;z-index:-1;background:var(--ring);
-  filter:blur(14px);opacity:.75;animation:glow 4s linear infinite;will-change:transform,opacity;
-}
-@keyframes glow{
-  0%{transform:rotate(0) scale(1);opacity:.75}
-  50%{transform:rotate(180deg) scale(1.06);opacity:.45}
-  100%{transform:rotate(360deg) scale(1);opacity:.75}
-}
-.nick{font-size:2rem;letter-spacing:.06em;font-weight:700;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 18px rgba(79,227,193,.55)}
+.nick{font-size:2rem;letter-spacing:.06em;font-weight:700;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 16px rgba(169,199,216,.35)}
 
 /* Кнопки */
 .find{
-  font:inherit;font-weight:700;letter-spacing:.14em;color:#fff;cursor:pointer;touch-action:manipulation;
-  padding:10px 30px;border-radius:999px;border:1px solid rgba(255,255,255,.3);
-  background:linear-gradient(135deg,var(--crimson),var(--maple));transition:box-shadow .25s,transform .25s;
+  font:inherit;font-weight:700;letter-spacing:.14em;color:var(--shell);cursor:pointer;touch-action:manipulation;
+  padding:10px 30px;border-radius:3px;border:1px solid var(--line);
+  background:rgba(9,12,18,.85);transition:box-shadow .25s,transform .25s,background-color .25s,color .25s;
 }
 .find .arr{display:inline-block;transition:transform .35s;margin-left:8px}
 .find[aria-expanded=true] .arr{transform:rotate(180deg)}
@@ -78,39 +83,38 @@ html.modal-open,html.modal-open body{overflow:hidden}
 .socials .in{display:grid;gap:10px;padding-top:6px}
 
 /* Плеер */
-.player{padding:18px 22px}
+.player{padding:26px 32px}
 .now{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.disc{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;background:radial-gradient(circle,#0b1a22 30%,#1e5a58 31%,#4fe3c1 70%)}
+.disc{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px;background:radial-gradient(circle,#05070b 30%,#2a3442 31%,#a9c7d8 70%)}
 .playing .disc{animation:rot 5s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 .title{font-size:1.05rem}.sub{color:var(--muted);font-size:.85rem}
 .bar{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted)}
-input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:rgba(255,255,255,.15);outline:none;cursor:pointer;flex:1;touch-action:pan-y;
-  background-image:linear-gradient(90deg,var(--anemo),var(--maple));background-repeat:no-repeat;background-size:var(--p,0%) 100%}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--anemo)}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:rgba(255,255,255,.14);outline:none;cursor:pointer;flex:1;touch-action:pan-y;
+  background-image:linear-gradient(var(--soul),var(--soul));background-repeat:no-repeat;background-size:var(--p,0%) 100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--shell);box-shadow:0 0 6px rgba(169,199,216,.6)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--shell)}
 .ctrls{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
-.player button{font:inherit;color:var(--silver);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:16px;touch-action:manipulation;transition:background-color .2s,box-shadow .2s}
-.player button.big{width:54px;height:54px;font-size:20px;background:linear-gradient(135deg,var(--crimson),var(--maple));border:0}
-.player button.on{background:rgba(79,227,193,.3);border-color:var(--anemo)}
-.player button.list-toggle{width:auto;height:auto;border-radius:12px;padding:8px 14px;font-size:.9rem}
-button:focus-visible,.track:focus-visible,.pill:focus-visible{outline:2px solid var(--anemo);outline-offset:2px}
+.player button{font:inherit;color:var(--shell);background:rgba(255,255,255,.06);border:1px solid rgba(169,199,216,.28);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:16px;touch-action:manipulation;transition:background-color .2s,box-shadow .2s}
+.player button.big{width:54px;height:54px;font-size:20px;background:var(--shell);color:var(--void);border:0}
+.player button.on{background:rgba(169,199,216,.28);border-color:var(--soul)}
+.player button.list-toggle{width:auto;height:auto;border-radius:3px;padding:8px 14px;font-size:.9rem}
+button:focus-visible,.track:focus-visible,.pill:focus-visible{outline:2px solid var(--soul);outline-offset:2px}
 .vol{display:flex;align-items:center;gap:8px;width:100%;max-width:340px}
 .vol input{min-width:0}
 .playlist{max-height:0;overflow:hidden;transition:max-height .45s ease;list-style:none;padding:0}
 .playlist.open{max-height:300px;overflow-y:auto;margin-top:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.track{padding:10px 14px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center;transition:background-color .2s;border:1px solid transparent}
-.track.active{background:rgba(79,227,193,.14);border-color:rgba(79,227,193,.5)}
+.track{padding:10px 14px;border-radius:3px;cursor:pointer;display:flex;gap:10px;align-items:center;transition:background-color .2s;border:1px solid transparent}
+.track.active{background:rgba(169,199,216,.12);border-color:rgba(169,199,216,.5)}
 .track .n{color:var(--muted);width:22px}
-.hint{font-size:.78rem;color:var(--maple);text-align:center;margin-top:8px;display:none}
+.hint{font-size:.78rem;color:var(--infection);text-align:center;margin-top:8px;display:none}
 
 /* Блоки */
 .about{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
 .about .card{padding:26px 32px;text-align:left}
-.about h2{font-size:1.15rem;margin-bottom:20px;color:var(--anemo);font-weight:700;letter-spacing:.06em;text-align:center}
-.about h2::after{content:"";display:block;height:2px;margin:14px 0 0;width:100%;border-radius:2px;
-  background:linear-gradient(90deg,transparent,var(--anemo),var(--silver),var(--crimson),transparent);opacity:.85}
-.about p{color:#d4e4e1;line-height:1.7;font-size:.95rem;margin-bottom:20px;text-align:left}
+.about h2,.player h2{font-size:1.15rem;margin-bottom:20px;color:var(--soul);font-weight:700;letter-spacing:.06em;text-align:center}
+.about h2::after,.player h2::after{content:"";display:block;height:1px;margin:14px 0 0;width:100%;background:var(--line)}
+.about p{color:#cdd5dc;line-height:1.7;font-size:.95rem;margin-bottom:20px;text-align:left}
 .about p:last-child{margin-bottom:0}
 .list{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin-top:6px}
 
@@ -126,69 +130,127 @@ button:focus-visible,.track:focus-visible,.pill:focus-visible{outline:2px solid 
 .x.rise{animation:xrise .5s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes xrise{from{transform:rotate(var(--s,-90deg))}to{transform:rotate(0deg)}}
 .pill{
-  display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;border-radius:999px;
-  font:inherit;font-weight:600;font-size:.95rem;color:var(--silver);text-decoration:none;cursor:pointer;touch-action:manipulation;
-  background:rgba(79,227,193,.1);border:1px solid rgba(79,227,193,.4);transition:transform .2s,box-shadow .2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;border-radius:3px;
+  font:inherit;font-weight:600;font-size:.95rem;color:var(--shell);text-decoration:none;cursor:pointer;touch-action:manipulation;
+  background:rgba(169,199,216,.07);border:1px solid rgba(169,199,216,.35);transition:transform .2s,box-shadow .2s,background-color .2s,color .2s;
 }
-.pill:active{background:linear-gradient(135deg,var(--crimson),var(--maple));border-color:transparent;color:#fff}
+.pill:active{background:var(--shell);border-color:var(--shell);color:var(--void)}
 .pill.soon{opacity:.6;cursor:default}
 .pill img{width:24px;height:24px;flex:0 0 24px;border-radius:6px;object-fit:contain}
 .about .pill.small{display:inline-flex;margin:0 auto}
-footer{text-align:center;padding:10px;opacity:.6;position:relative;z-index:2}
+footer{text-align:center;padding:24px 10px 10px;position:relative;z-index:2}
+/* Цитата: светящийся текст с мягко переливающимся градиентом.
+   Градиент двигается через background-position (маленький текст — дёшево), свечение — drop-shadow */
+.quote{
+  display:inline-block;font-size:1.05rem;line-height:1.9;letter-spacing:.08em;font-weight:600;
+  background:linear-gradient(90deg,#e6eaed,#a9c7d8 25%,#9a88c8 50%,#a9c7d8 75%,#e6eaed);
+  background-size:300% 100%;background-position:0% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 8px rgba(169,199,216,.55)) drop-shadow(0 0 22px rgba(96,132,160,.35));
+  position:relative;z-index:1;
+  animation:quote 9s ease-in-out infinite alternate,flick 6.4s steps(1,end) infinite;
+}
+@keyframes quote{to{background-position:100% 0}}
+/* Трещина ПОД текстом. Слои: расплывчатая «чумная» дымка, мягкая тень, тёмная щель, подсветка кромки, тёплый свет изнутри.
+   Начало и конец трещины растворяются в маске, углы скруглены — она не режет глаз */
+.cracked{position:relative;display:inline-block}
+.crack{position:absolute;left:0;top:-8%;width:100%;height:116%;pointer-events:none;overflow:visible;z-index:0;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.45) 16%,#000 38%,#000 72%,rgba(0,0,0,.35) 90%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.45) 16%,#000 38%,#000 72%,rgba(0,0,0,.35) 90%,transparent 100%)}
+.crack *{vector-effect:non-scaling-stroke}
+.crack path{stroke-linejoin:round;stroke-linecap:round}
+.crack-shadow{filter:blur(4px);opacity:.8}
+.crack-shadow path{fill:none;stroke:#000;stroke-width:12}
+.crack-body{filter:blur(.7px)}
+.crack .gap{fill:#010204}
+.crack .edge-lit{fill:none;stroke:rgba(230,234,237,.45);stroke-width:1.1}
+.crack .edge-dark{fill:none;stroke:rgba(0,0,0,.85);stroke-width:1.2}
+/* дымка заражения: широкое рассеянное оранжевое свечение, медленно «дышит» (анимируется только opacity) */
+.crack-haze path{fill:none;stroke:rgba(224,120,46,.5);stroke-width:30}
+.crack-haze.a{filter:blur(13px);animation:breathe 6s ease-in-out infinite alternate}
+.crack-haze.b{filter:blur(26px);animation:breathe 9s ease-in-out -3s infinite alternate}
+.crack-haze.b path{stroke-width:70;stroke:rgba(210,100,36,.32)}
+@keyframes breathe{from{opacity:.25}to{opacity:1}}
+.crack-glow{filter:blur(.8px) drop-shadow(0 0 6px rgba(217,138,69,.8)) drop-shadow(0 0 16px rgba(217,110,40,.4));
+  opacity:.55;animation:glowflick 6.4s steps(1,end) infinite}
+.crack-glow path{fill:none;stroke:rgba(240,165,95,.95);stroke-width:1.7}
+@keyframes glowflick{
+  0%{opacity:.55}7%{opacity:1}8%{opacity:.55}9%{opacity:1}10%{opacity:.6}11%{opacity:.55}
+  41%{opacity:.9}41.6%{opacity:.55}68%{opacity:1}69%{opacity:.5}70%{opacity:1}71%{opacity:.5}72%{opacity:1}74%{opacity:.55}
+  92%{opacity:.95}93%{opacity:.55}100%{opacity:.55}
+}
+/* текст цитаты моргает, как сломанная лампа (одновременно трещина вспыхивает) */
+@keyframes flick{
+  0%{opacity:1}7%{opacity:.3}8%{opacity:1}9%{opacity:.15}10%{opacity:.9}11%{opacity:1}
+  41%{opacity:.5}41.6%{opacity:1}68%{opacity:.1}69%{opacity:1}70%{opacity:.35}71%{opacity:1}72%{opacity:.08}74%{opacity:1}
+  92%{opacity:.55}93%{opacity:1}100%{opacity:1}
+}
+/* «Maybe....» выпадает из трещины и мерцает: opacity — самое дешёвое свойство для анимации */
+.maybe{
+  display:block;margin-top:14px;font-size:1rem;font-style:italic;font-weight:600;letter-spacing:.32em;
+  /* переливающийся градиент, как у цитаты, но с оранжевым «заражением»: кажется, что трещина исходит отсюда */
+  background:linear-gradient(90deg,#a9c7d8,#e6eaed 18%,#e8913a 42%,#ffc47f 52%,#e0742c 66%,#a9c7d8 88%,#a9c7d8);
+  background-size:300% 100%;background-position:0% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 7px rgba(232,145,58,.75)) drop-shadow(0 0 20px rgba(210,100,36,.45));
+  animation:maybe 7s steps(1,end) infinite,quote 7s ease-in-out infinite alternate;
+}
+@keyframes maybe{0%{opacity:.95}86%{opacity:.95}88%{opacity:.3}90%{opacity:.95}93%{opacity:.45}95%{opacity:.95}100%{opacity:.95}}
+footer.off .quote,footer.off .maybe,footer.off .crack-glow,footer.off .crack-haze{animation-play-state:paused}
 
-/* hover только на устройствах с мышью (на телефонах hover «залипает» и лишний раз перерисовывает) */
+/* hover только на устройствах с мышью */
 @media (hover:hover){
-  .find:hover{box-shadow:0 0 18px rgba(240,138,60,.6);transform:translateY(-2px)}
-  .player button:hover{background-color:rgba(79,227,193,.22);box-shadow:0 0 12px rgba(79,227,193,.5)}
-  .track:hover{background:rgba(255,255,255,.07)}
-  .pill:not(.soon):hover{background:linear-gradient(135deg,var(--crimson),var(--maple));border-color:transparent;color:#fff;transform:translateX(4px);box-shadow:0 0 14px rgba(240,138,60,.5)}
+  .find:hover{background:var(--shell);color:var(--void);box-shadow:0 0 14px rgba(169,199,216,.4);transform:translateY(-2px)}
+  .player button:hover{background-color:rgba(169,199,216,.2);box-shadow:0 0 10px rgba(169,199,216,.4)}
+  .player button.big:hover{background-color:#fff}
+  .track:hover{background:rgba(255,255,255,.06)}
+  .pill:not(.soon):hover{background:var(--shell);border-color:var(--shell);color:var(--void);transform:translateX(4px);box-shadow:0 0 12px rgba(169,199,216,.35)}
 }
 
 /* Всплывающее окно */
-.overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:20px;overscroll-behavior:contain}
+.overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:20px;overscroll-behavior:contain}
 .overlay.open{opacity:1;visibility:visible}
-.modal{--bg:rgba(8,20,28,.97);max-width:460px;width:100%;max-height:90vh;max-height:90dvh;overflow-y:auto;padding:32px;text-align:center;transform:scale(.9);transition:transform .3s}
+.modal{max-width:460px;width:100%;max-height:90vh;max-height:90dvh;overflow-y:auto;padding:32px;text-align:center;transform:scale(.9);transition:transform .3s}
 .overlay.open .modal{transform:scale(1)}
-.modal h3{color:var(--anemo);margin-bottom:10px}
+.modal h3{color:var(--soul);margin-bottom:10px}
 #modalText{text-align:left;white-space:pre-line;line-height:1.7}
-.modal-video{display:none;width:100%;max-height:60vh;border-radius:12px;margin-top:16px;background:#000}
-.close{position:absolute;top:10px;right:16px;background:none;border:none;color:var(--silver);font-size:1.8rem;cursor:pointer}
+.modal-video{display:none;width:100%;max-height:60vh;border-radius:4px;margin-top:16px;background:#000}
+.close{position:absolute;top:10px;right:16px;background:none;border:none;color:var(--shell);font-size:1.8rem;cursor:pointer}
 
-@media(max-width:760px){.about .card{padding:22px 18px}}
+@media(max-width:760px){.about .card,.player{padding:22px 18px}}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important}
-  body::before{animation:none}
+  body::before,.avatar-box::after{animation:none}
 }
 </style>
 </head>
 <body>
-<canvas id="leaves"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <main class="wrap">
 
   <section class="card hero" id="hero">
     <div class="banner-media" id="bannerMedia"></div>
     <div class="avatar-box">
-      <div class="avatar-glow"></div>
       <div class="avatar" id="avatarMedia"></div>
     </div>
     <div class="nick" id="nick">♱ 𝙖𝙬𝙞𝙯𝙯 雨が降る♱</div>
 
     <div class="btn-row">
       <button class="find fx" id="findBtn" aria-expanded="false" aria-controls="socials"><span class="x">♱</span>𝙁𝙄𝙉𝘿 𝙈𝙀<span class="arr">▾</span></button>
-      <button class="find fx" id="aboutBtn" data-title="♱ 𝘼𝙗𝙤𝙪𝙩 𝙢𝙚 ♱" data-text="Вайбкодер на HTML и Python. Свободное время уходит на игры, которые ты можешь увидеть ниже, или на музыку: я пишу её, черпая вдохновение и стиль у других исполнителей. Кстати, их треки ты тоже найдёшь ниже и можешь послушать в плеере :)&#10;&#10;Благодарен за просмотр моего INFO/SITE."><span class="x">♱</span>𝘼𝙗𝙤𝙪𝙩 𝙢𝙚</button>
+      <button class="find fx" id="aboutBtn" data-title="♱ 𝘼𝙗𝙤𝙪𝙩 𝙢𝙚 ♱" data-text="Изучаю и пишу код на нескольких языках прогромирвоания. &#10Favorite: C++, C#, C, Python, HTML, JavaScript, CSS.&#10 А также активно изучаю: Java, Rust.&#10Помимо кодинга играю в игры, которые ты можешь увидеть ниже. &#10&#10Благодарен за просмотр моего INFO/SITE."><span class="x">♱</span>𝘼𝙗𝙤𝙪𝙩 𝙢𝙚</button>
     </div>
     <div class="socials" id="socials">
       <div class="in">
         <a class="pill fx" href="https://t.me/AvvIZzZ" target="_blank" rel="noopener noreferrer"><span class="x">♱</span><img src="icons/telegram.png" alt="" width="24" height="24" loading="lazy" decoding="async">Telegram</a>
         <a class="pill fx" href="https://steamcommunity.com/id/AvvIz" target="_blank" rel="noopener noreferrer"><span class="x">♱</span><img src="icons/steam.png" alt="" width="24" height="24" loading="lazy" decoding="async">Steam</a>
-        <a class="pill fx" href="https://discord.gg/n6BKYUJvXT" target="_blank" rel="noopener noreferrer"><span class="x">♱</span><img src="icons/discord.png" alt="" width="24" height="24" loading="lazy" decoding="async">Discord</a>
       </div>
       </div>
     </div>
   </section>
 
   <section class="card player" id="player">
+    <h2>♱ 𝙁𝙖𝙫𝙤𝙧𝙞𝙩𝙚 𝙨𝙤𝙣𝙜 ♱</h2>
     <div class="now">
       <div class="disc">♪</div>
       <div><div class="title" id="tTitle">—</div><div class="sub" id="tArtist">—</div></div>
@@ -242,7 +304,22 @@ footer{text-align:center;padding:10px;opacity:.6;position:relative;z-index:2}
     </article>
   </section>
 
-  <footer>This is the end?<p>Maybe....</p></footer>
+  <footer>
+    <div class="cracked">
+      <!-- грубая трещина, мало изломов -->
+      <svg class="crack crack-haze b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
+      <svg class="crack crack-haze a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
+      <svg class="crack crack-shadow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
+      <svg class="crack crack-body" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="gap" d="M51.2 0 L46.8 18 L55.8 38 L43.5 62 L53.7 82 L50.8 100 L49.2 100 L52.3 82 L42.5 62 L54.2 38 L45.2 18 L48.8 0 Z"/>
+        <path class="edge-lit" d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/>
+        <path class="edge-dark" d="M50.5 0 L46.4 18 L55.4 38 L44.4 62 L53.3 82 L50.3 100"/>
+      </svg>
+      <svg class="crack crack-glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
+      <p class="quote">No mind to think.<br>No will to break.<br>No voice to cry suffering.</p>
+    </div>
+    <p class="maybe">Maybe....</p>
+  </footer>
 </main>
 
 <div class="overlay" id="overlay">
@@ -263,18 +340,14 @@ const BANNER = { type: 'video', src: 'background/front.mp4', poster: '' };
 const AVATAR = { type: 'image', src: 'avatar.jpg' };
 const TRACKS = [
   { title: 'Минус, Плюс',   artist: 'CUPSIZE',        src: 'music/cupsize.mp3' },
-  { title: 'I Hate You',    artist: 'h4rtbrkr',       src: 'music/h4rtbrkr.mp3' },
-  { title: 'party addict',  artist: 'kets4eki',       src: 'music/kets4eki.mp3' },
-  { title: 'BLOODBATH',     artist: '6arleyhuman',    src: 'music/6arleyhuman.mp3' },
-  { title: 'DIE FOR YOU',   artist: 'asteria',        src: 'music/asteria.mp3' },
-  { title: 'Ток',           artist: 'zhanulka',       src: 'music/zhanulka.mp3' },
+  { title: 'ural mountains', artist: 'prodwhiteball',  src: 'music/prodhiteball.mp3' },
+  { title: 'The Prom',       artist: 'glavie',         src: 'music/glavie.mp3' },
   { title: '505',           artist: 'Arctic Monkeys', src: 'music/arctic.mp3' },
   { title: 'Wooden girl',   artist: 'bassvictim',     src: 'music/bassvictim.mp3' }
 ];
 
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const coarse = matchMedia('(pointer: coarse)').matches;
 const saveData = !!(navigator.connection && navigator.connection.saveData);
 
 /* ---------- Видимость: пауза видео и анимаций вне экрана ---------- */
@@ -290,7 +363,7 @@ if('IntersectionObserver' in window){
     e.target.classList.toggle('off', !e.isIntersecting);
     if(e.target.id === 'hero'){ heroVisible = e.isIntersecting; syncBanner(); }
   }), { rootMargin: '80px' });
-  document.querySelectorAll('.card:not(.modal)').forEach(c => io.observe(c));
+  document.querySelectorAll('.card:not(.modal), footer').forEach(c => io.observe(c));
 }
 
 /* ---------- Фото/видео в шапке и аватарке ---------- */
@@ -445,10 +518,11 @@ audio.play().catch(() => {
   evs.forEach(ev => addEventListener(ev, start, { passive: true }));
 });
 
-/* ---------- Падающие листья (спрайты вместо Path2D на каждый кадр) ---------- */
+/* ---------- Падающий пепел и души (Hollow Knight): спрайты, один холст, пауза вне вкладки ---------- */
 (() => {
-  const cv = $('leaves');
+  const cv = $('fx');
   if(reduceMotion){ cv.remove(); return; }
+  const coarse = matchMedia('(pointer: coarse)').matches;
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, rt;
   const resize = () => {
@@ -458,37 +532,37 @@ audio.play().catch(() => {
   resize();
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 200); });
 
-  // Готовим листья один раз
-  const R = [[0,-1],[.17,-.62],[.40,-.72],[.36,-.30],[.78,-.42],[.62,-.06],[.95,.06],[.55,.34],[.62,.55],[.10,.42],[.05,.9]];
-  const leaf = new Path2D();
-  R.forEach(([x,y],i) => i ? leaf.lineTo(x,y) : leaf.moveTo(x,y));
-  [...R].reverse().forEach(([x,y]) => leaf.lineTo(-x,y));
-  leaf.closePath();
-  const SZ = 64, K = 26;
-  const sprites = [
-    ['rgba(240,138,60,.9)','rgba(120,45,10,.6)'],
-    ['rgba(64,214,190,.85)','rgba(8,80,80,.6)']
-  ].map(([fill,vein]) => {
-    const c = document.createElement('canvas'); c.width = c.height = SZ;
-    const g = c.getContext('2d');
-    g.translate(SZ/2, SZ/2); g.scale(K,K);
-    g.fillStyle = fill; g.fill(leaf);
-    g.strokeStyle = vein; g.lineWidth = .06;
-    g.beginPath(); g.moveTo(0,-.9); g.lineTo(0,1.15);
-    g.moveTo(0,.2); g.lineTo(.5,-.2); g.moveTo(0,.2); g.lineTo(-.5,-.2); g.stroke();
-    return c;
-  });
-
-  const reset = (l, init) => {
-    l.x = Math.random()*W; l.y = init ? Math.random()*H : -40;
-    l.s = 10 + Math.random()*15; l.vy = .5 + Math.random()*1.1;
-    l.sway = 20 + Math.random()*40; l.ph = Math.random()*6.28; l.f = .004 + Math.random()*.01;
-    l.r = Math.random()*6.28; l.vr = (Math.random()-.5)*.03; l.p = Math.random() < .5 ? 0 : 1;
-    return l;
+  const SZ = 48;
+  const mk = draw => { const c = document.createElement('canvas'); c.width = c.height = SZ; draw(c.getContext('2d'), SZ/2); return c; };
+  const glow = (g, m, stops) => {
+    const gr = g.createRadialGradient(m, m, 0, m, m, m);
+    stops.forEach(([o, col]) => gr.addColorStop(o, col));
+    g.fillStyle = gr; g.fillRect(0, 0, SZ, SZ);
   };
-  // На телефонах листьев меньше и кадров меньше
-  const count = coarse ? Math.min(14, Math.floor(W/26)) : Math.min(22, Math.floor(W/30));
-  const L = Array.from({length: count}, () => reset({}, true));
+  const sprites = [
+    // 0 — пепел: бледная неровная хлопья
+    mk((g, m) => {
+      g.translate(m, m); g.fillStyle = 'rgba(214,221,228,.85)';
+      g.beginPath(); g.moveTo(-14,-3); g.lineTo(-4,-12); g.lineTo(10,-8); g.lineTo(15,3); g.lineTo(3,12); g.lineTo(-9,8); g.closePath(); g.fill();
+    }),
+    // 1 — душа: голубовато-белое свечение
+    mk((g, m) => glow(g, m, [[0,'rgba(255,255,255,.95)'],[.25,'rgba(190,225,245,.7)'],[.6,'rgba(120,170,210,.22)'],[1,'rgba(120,170,210,0)']])),
+    // 2 — споры заражения: тёплое оранжевое свечение
+    mk((g, m) => glow(g, m, [[0,'rgba(255,225,170,.95)'],[.3,'rgba(240,150,70,.65)'],[.65,'rgba(210,100,40,.2)'],[1,'rgba(210,100,40,0)']]))
+  ];
+
+  const reset = (p, init) => {
+    const r = Math.random();
+    p.t = r < .6 ? 0 : r < .88 ? 1 : 2;
+    p.d = p.t === 0 ? 5 + Math.random()*8 : p.t === 1 ? 14 + Math.random()*14 : 10 + Math.random()*10;
+    p.x = Math.random()*W; p.y = init ? Math.random()*H : -30;
+    p.vy = p.t === 0 ? .45 + Math.random()*.9 : .25 + Math.random()*.55;
+    p.sway = 12 + Math.random()*34; p.ph = Math.random()*6.28; p.f = .004 + Math.random()*.01;
+    p.r = Math.random()*6.28; p.vr = p.t === 0 ? (Math.random()-.5)*.05 : 0;
+    return p;
+  };
+  const count = coarse ? Math.min(26, Math.floor(W/15)) : Math.min(60, Math.floor(W/22));
+  const P = Array.from({length: count}, () => reset({}, true));
   const STEP = 1000 / (coarse ? 35 : 60);
   let last = 0, raf = 0;
 
@@ -500,15 +574,15 @@ audio.play().catch(() => {
     const k = Math.min(el, 100) / 16.667;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,W,H);
-    for(let i = 0; i < L.length; i++){
-      const l = L[i];
-      l.y += l.vy*k; l.ph += l.f*1.5*k; l.r += l.vr*k;
-      if(l.y > H + 40){ reset(l, false); continue; }
-      const x = l.x + Math.sin(l.ph)*l.sway;
-      if(x < -40 || x > W + 40) continue;
-      const c = Math.cos(l.r), s = Math.sin(l.r), d = SZ*l.s/K;
-      ctx.setTransform(c, s, -s, c, x, l.y);
-      ctx.drawImage(sprites[l.p], -d/2, -d/2, d, d);
+    for(let i = 0; i < P.length; i++){
+      const p = P[i];
+      p.y += p.vy*k; p.ph += p.f*1.5*k; p.r += p.vr*k;
+      if(p.y > H + 30){ reset(p, false); continue; }
+      const x = p.x + Math.sin(p.ph)*p.sway;
+      if(x < -30 || x > W + 30) continue;
+      const c = Math.cos(p.r), s = Math.sin(p.r), d = p.d;
+      ctx.setTransform(c, s, -s, c, x, p.y);
+      ctx.drawImage(sprites[p.t], -d/2, -d/2, d, d);
     }
   }
   const start = () => { if(!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } };
