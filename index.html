@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" href="favicon-180.png">
 <title>✞Awizz INFO✞</title>
 <style>
-/* Палитра Hollow Knight: чёрная пустота, бледная раковина, холодный «душевный» голубой */
 :root{
   --void:#05070b; --ink:#080b11; --card:#090c12;
   --shell:#e6eaed; --soul:#a9c7d8; --infection:#d98a45; --blood:#8c2f34; --muted:#8a97a6;
@@ -223,6 +222,15 @@ footer.off .quote,footer.off .maybe,footer.off .crack-glow,footer.off .crack-haz
   *{animation-duration:.01ms!important;animation-iteration-count:1!important}
   body::before,.avatar-box::after{animation:none}
 }
+@media (poineter:coarse){
+  body::before{animation:none;width:100%}
+  .quote{animation:flick 6.4 steps(1,end) infinite;filter: none}
+  .maybe{animation: maybe 7s steps(1, end) infinite; filter: none}
+  .crack-haze.b{display:none}
+  .crack-haze.a{filter:blur(8px)}
+  .crack-glow{filter:none}
+  .card{box-shadow: 0 0 14px rgba(169, 199, 216,.15)}
+}
 </style>
 </head>
 <body>
@@ -291,7 +299,6 @@ footer.off .quote,footer.off .maybe,footer.off .crack-glow,footer.off .crack-haz
         <a class="pill" href="https://store.steampowered.com/app/570/" target="_blank" rel="noopener noreferrer"><img src="icons/dota.png" alt="" width="24" height="24" loading="lazy" decoding="async">𝘿𝙤𝙩𝙖 2</a>
         <a class="pill" href="https://store.steampowered.com/app/367520/" target="_blank" rel="noopener noreferrer"><img src="icons/hollow.png" alt="" width="24" height="24" loading="lazy" decoding="async">𝙃𝙤𝙡𝙡𝙤𝙬 𝙆𝙣𝙞𝙜𝙝𝙩</a>
         <a class="pill" href="https://store.steampowered.com/app/1030300/" target="_blank" rel="noopener noreferrer"><img src="icons/silk.png" alt="" width="24" height="24" loading="lazy" decoding="async">𝙃𝙤𝙡𝙡𝙤𝙬 𝙆𝙣𝙞𝙜𝙝𝙩: 𝙎𝙞𝙡𝙠𝙨𝙤𝙣𝙜</a>
-        <a class="pill" href="https://genshin.hoyoverse.com/en/home" target="_blank" rel="noopener noreferrer"><img src="icons/genshin.png" alt="" width="24" height="24" loading="lazy" decoding="async">𝙂𝙚𝙣𝙨𝙝𝙞𝙣 𝙄𝙢𝙥𝙖𝙘𝙩</a>
       </div>
     </article>
 
@@ -307,7 +314,6 @@ footer.off .quote,footer.off .maybe,footer.off .crack-glow,footer.off .crack-haz
 
   <footer>
     <div class="cracked">
-      <!-- грубая трещина, мало изломов -->
       <svg class="crack crack-haze b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
       <svg class="crack crack-haze a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
       <svg class="crack crack-shadow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L46 18 L55 38 L44 62 L53 82 L50 100"/></svg>
@@ -337,11 +343,12 @@ footer.off .quote,footer.off .maybe,footer.off .crack-glow,footer.off .crack-haz
 <script>
 /* ===================== НАСТРОЙКИ ===================== */
 // poster — картинка-заглушка для режима экономии трафика / reduced-motion (необязательно)
-const BANNER = { type: 'video', src: 'background/front.mp4', poster: '' };
+const coarse = matchMedia('(pointer:coarse)').matches;
+const BANNER = { type: 'video', src: coarse ? 'background/front-m.mp4' : 'background/front-720.mp4',poster: '' };
 const AVATAR = { type: 'image', src: 'avatar.jpg' };
 const TRACKS = [
   { title: 'Минус, Плюс',   artist: 'CUPSIZE',        src: 'music/cupsize.mp3' },
-  { title: 'ural mountains', artist: 'prodwhiteball',  src: 'music/prodwhiteball.mp3' },
+  { title: 'ural mountains', artist: 'prodwhiteball',  src: 'music/prodhiteball.mp3' },
   { title: 'The Prom',       artist: 'glavie',         src: 'music/glavie.mp3' },
   { title: '505',           artist: 'Arctic Monkeys', src: 'music/arctic.mp3' },
   { title: 'Wooden girl',   artist: 'bassvictim',     src: 'music/bassvictim.mp3' }
@@ -375,7 +382,7 @@ function mountMedia(el, cfg, isBanner){
     m = document.createElement('video');
     m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = true;
     m.setAttribute('muted',''); m.setAttribute('playsinline','');
-    m.disablePictureInPicture = true; m.preload = 'auto';
+    m.disablePictureInPicture = true; m.preload = 'metadata';
     if(cfg.poster) m.poster = cfg.poster;
     m.src = cfg.src;
     el.appendChild(m);
